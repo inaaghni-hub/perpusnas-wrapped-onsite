@@ -612,7 +612,7 @@ function gambarSatuKartu(ctx, k){
     ctx.textAlign = "left";
   }
   ctx.fillStyle = BIRU;
-  bungkusSegmen(ctx, k.isi, k.isiKiri ? (k.isiX || k.kiriX || 97) + (k.isiLebar || 530) / 2 : (k.isiCx || (k.isiKotak ? 389 : (k.kotak ? 421 : 540))), k.isiTop * 19.2 + 40, k.isiKiri ? (k.isiLebar || 530) : (k.isiLebar || (k.isiKotak ? 540 : (k.isiSempit ? 570 : (k.kotak ? 700 : 760)))), 58, 7, !k.isiKiri);
+  bungkusSegmen(ctx, k.isi, k.isiKiri ? (k.isiX || k.kiriX || 97) : (k.isiCx || (k.isiKotak ? 389 : (k.kotak ? 421 : 540))), k.isiTop * 19.2 + 40, k.isiKiri ? (k.isiLebar || 530) : (k.isiLebar || (k.isiKotak ? 540 : (k.isiSempit ? 570 : (k.kotak ? 700 : 760)))), 58, 7, !k.isiKiri);
   ctx.fillStyle = "rgba(43,67,223,.5)";
   ctx.beginPath();
   ctx.moveTo(56, 930); ctx.lineTo(56, 990); ctx.lineTo(27, 960); ctx.closePath(); ctx.fill();
