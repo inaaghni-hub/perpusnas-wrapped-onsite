@@ -124,7 +124,7 @@
   .k-tier{position:absolute; top:31.8%; left:14.8%; right:35%; z-index:2;
     font-family:"Fraunces",Georgia,serif; font-style:italic; font-weight:700;
     color:var(--biru); font-size:8.8cqw; line-height:0.98;}
-  .k-foto{position:absolute; left:61%; top:33.1%; width:14.6%; aspect-ratio:0.745;
+  .k-foto{position:absolute; left:61.6%; top:32.7%; width:14.6%; aspect-ratio:0.745;
     object-fit:cover; border-radius:3px; transform:rotate(3.5deg); z-index:1;}
   .k-grid{position:absolute; top:59.5%; left:16%; right:9%;
     display:grid; grid-template-columns:1fr 1fr; gap:4.6cqw 6cqw;}
@@ -664,7 +664,7 @@ function gambarKartu(){
   }
   if (fotoUser && fotoUser.naturalWidth){
     ctx.save();
-    ctx.translate(738, 741); ctx.rotate(3.5 * Math.PI / 180);
+    ctx.translate(744, 733); ctx.rotate(3.5 * Math.PI / 180);
     ctx.beginPath(); ctx.rect(-79, -106, 158, 212); ctx.clip();
     const sc = Math.max(158 / fotoUser.naturalWidth, 212 / fotoUser.naturalHeight);
     const w = fotoUser.naturalWidth * sc, h = fotoUser.naturalHeight * sc;
