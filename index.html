@@ -124,7 +124,7 @@
   .k-tier{position:absolute; top:31.8%; left:14.8%; right:35%;
     font-family:"Fraunces",Georgia,serif; font-style:italic; font-weight:700;
     color:var(--biru); font-size:8.8cqw; line-height:0.98;}
-  .k-foto{position:absolute; left:63.7%; top:33.75%; width:10.4%; aspect-ratio:0.636;
+  .k-foto{position:absolute; left:60.5%; top:32.7%; width:15.6%; aspect-ratio:0.741;
     object-fit:cover; border-radius:3px; transform:rotate(3.5deg);}
   .k-grid{position:absolute; top:59.5%; left:16%; right:9%;
     display:grid; grid-template-columns:1fr 1fr; gap:4.6cqw 6cqw;}
@@ -664,9 +664,9 @@ function gambarKartu(){
   }
   if (fotoUser && fotoUser.naturalWidth){
     ctx.save();
-    ctx.translate(744, 736); ctx.rotate(3.5 * Math.PI / 180);
-    ctx.beginPath(); ctx.rect(-56, -88, 112, 176); ctx.clip();
-    const sc = Math.max(112 / fotoUser.naturalWidth, 176 / fotoUser.naturalHeight);
+    ctx.translate(738, 741); ctx.rotate(3.5 * Math.PI / 180);
+    ctx.beginPath(); ctx.rect(-85, -114, 170, 228); ctx.clip();
+    const sc = Math.max(170 / fotoUser.naturalWidth, 228 / fotoUser.naturalHeight);
     const w = fotoUser.naturalWidth * sc, h = fotoUser.naturalHeight * sc;
     ctx.drawImage(fotoUser, -w / 2, -h / 2, w, h);
     ctx.restore();
