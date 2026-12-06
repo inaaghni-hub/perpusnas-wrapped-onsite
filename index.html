@@ -389,7 +389,7 @@ function bangunKartu(){
       isi:[["Dari ",0],[rec.ju + " judul berbeda",1],
            [". Setiap buku yang selesai adalah satu cerita yang kamu bawa pulang.",0]] },
     { bg:"bgPosisi", ikon:"ikonPosisi", ikonW:47, kickerPx:52, kickerKiri:true, kiriX:200, kickerTop:26.6,
-      kicker:"Posisimu di antara", kicker2:"pembaca", judulKiri:true, judulTop:35, judul:predikatPosisi(),
+      kicker:"Posisimu di antara", kicker2:"pembaca", judulKiri:true, fitJudul:true, judulTop:35, judul:predikatPosisi(),
       isiKiri:true, isiTop:47.5,
       isi: rec.ps >= 99.95
         ? [["Kamu membaca lebih banyak dari ",0],["hampir semua anggota",1],
@@ -498,6 +498,22 @@ async function renderKartu(){
       ${k.ikon ? '<img class="k-ikon' + (k.ikonPos === "kanan" ? " kanan" : "") + '" src="' + asetUrl(k.ikon) + '" style="width:' + k.ikonW + '%" alt="">' : ""}
       <div class="zona kiri" data-arah="-1"></div>
       <div class="zona kanan" data-arah="1"></div>`;
+    if (k.fitJudul){
+      const j = p.querySelector(".k-judul");
+      if (j){
+        try{
+          const c2 = document.createElement("canvas").getContext("2d");
+          let fs = parseFloat(getComputedStyle(j).fontSize);
+          const maksW = j.clientWidth * 0.99;
+          for (let u = 0; u < 14; u++){
+            c2.font = "700 " + fs + "px Fraunces, Georgia, serif";
+            let w = 0; for (const sg of k.judul) w = Math.max(w, c2.measureText(sg).width);
+            if (w <= maksW || fs < 26) break;
+            fs *= maksW / w; j.style.fontSize = fs + "px";
+          }
+        }catch(e){}
+      }
+    }
     if (kartuIdx + 1 < kartuList.length){
       const nx = kartuList[kartuIdx + 1];
       muatChunk(nx.bg); if (nx.ikon) muatChunk(nx.ikon);
@@ -621,10 +637,15 @@ function gambarSatuKartu(ctx, k){
       ctx.font = "800 82px " + F_B; ctx.fillStyle = HIJAU;
       for (let i = 0; i < k.judul.length; i++){ ctx.fillText(k.judul[i], k.judulKiri ? (k.kiriX || 97) : cx, y); y += 96; }
     }else{
-      ctx.font = "700 " + (k.judulPx || 86) + "px " + F_T;
+      let jpx = k.judulPx || 86;
+      ctx.font = "700 " + jpx + "px " + F_T;
+      if (k.fitJudul){
+        let w = 0; for (let i = 0; i < k.judul.length; i++) w = Math.max(w, ctx.measureText(k.judul[i]).width);
+        if (w > 530){ jpx = Math.max(40, Math.floor(jpx * 530 / w)); ctx.font = "700 " + jpx + "px " + F_T; }
+      }
       for (let i = 0; i < k.judul.length; i++){
         ctx.fillStyle = (k.judulHijau === i) ? HIJAU : BIRU;
-        ctx.fillText(k.judul[i], k.judulKiri ? (k.kiriX || 97) : cx, y); y += (k.judulPx || 86) + 14;
+        ctx.fillText(k.judul[i], k.judulKiri ? (k.kiriX || 97) : cx, y); y += jpx + 14;
       }
     }
     ctx.textAlign = "left";
