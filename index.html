@@ -85,7 +85,7 @@
   .k-sapa{position:absolute; left:0; right:0; text-align:center; z-index:3;
     font-family:"League Spartan",Verdana,sans-serif; font-weight:700;
     font-size:4.6cqw; color:var(--hijau);}
-  .k-nama-foto{position:absolute; left:57.9%; width:22%; top:43.7%; text-align:center; z-index:3;
+  .k-nama-foto{position:absolute; left:57.9%; width:22%; top:46.6%; text-align:center; z-index:3;
     font-family:"League Spartan",Verdana,sans-serif; font-weight:700;
     font-size:2.5cqw; line-height:1.15; color:var(--biru);}
   .k-judul.hijau-spartan{color:var(--hijau); font-family:"League Spartan",Verdana,sans-serif;
@@ -658,7 +658,7 @@ function gambarKartu(){
     ctx.fillStyle = BIRU; ctx.textAlign = "center";
     let fp = 27; ctx.font = "700 " + fp + "px " + F_B;
     while (ctx.measureText(namaTampil()).width > 205 && fp > 17){ fp -= 2; ctx.font = "700 " + fp + "px " + F_B; }
-    ctx.fillText(namaTampil(), 744, 866);
+    ctx.fillText(namaTampil(), 744, 921);
     ctx.textAlign = "left";
   }
   if (fotoUser && fotoUser.naturalWidth){
