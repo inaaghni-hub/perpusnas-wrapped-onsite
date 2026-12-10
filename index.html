@@ -497,6 +497,8 @@ async function renderKartu(){
         <button id="tombol-bagi">${opsiBagiTerbuka ? "Tutup Pilihan" : "Bagikan"}</button>
         <div id="opsi-bagikan" ${opsiBagiTerbuka ? "" : "hidden"}>
           <button id="tombol-unduh" class="kedua">Unduh Kartu untuk Dibagikan</button>
+          <button id="tombol-video" class="kedua">Unduh Video (MP4)</button>
+          <p class="catatan">Perhatian: video butuh proses lebih lama (merekam sekitar 15 detik, ditambah mengubah format bila perlu). Jangan tutup halaman atau pindah aplikasi selama proses.</p>
           <button id="tombol-bagi-native" class="kedua">Bagikan ke Aplikasi Lain</button>
           <button id="tombol-foto" class="kedua">${fotoUser ? "Ganti Foto Kamu" : "Tambah Foto Kamu"}</button>
         </div>
@@ -505,6 +507,7 @@ async function renderKartu(){
       <p class="catatan" style="margin-top:10px">Foto yang kamu tambahkan hanya dipakai di perangkatmu untuk kartu ini, tidak diunggah ke mana pun.</p>
       ${fotoUser ? '<div class="atur-foto"><label for="zoom-foto">Sesuaikan foto: geser langsung fotonya untuk mengatur posisi, pakai penggeser ini untuk memperbesar. Ketuk dua kali foto untuk mengembalikan seperti semula.</label><input type="range" id="zoom-foto" min="1" max="2.5" step="0.01" value="' + fotoAdj.z + '"></div>' : ""}`;
     $("tombol-unduh").addEventListener("click", ev => { ev.stopPropagation(); unduhKartu(); });
+    $("tombol-video").addEventListener("click", ev => { ev.stopPropagation(); unduhVideo(ev.currentTarget); });
     const tf = $("tombol-foto"), inf = $("input-foto");
     tf.addEventListener("click", ev => { ev.stopPropagation(); inf.click(); });
     inf.addEventListener("change", () => {
@@ -651,18 +654,31 @@ function bungkusSegmen(ctx, seg, x, y, lebar, tinggiBaris, maksBaris, tengah){
   if (baris.length && n < maksBaris){ gambarBaris(baris); yy += tinggiBaris; }
   return yy;
 }
-function gambarSatuKartu(ctx, k){
+/* ---------- animasi video: anim = angka 0..1 (bukan angka = gambar penuh seperti PNG) ---------- */
+function animBagian(anim, a, b){
+  if (typeof anim !== "number") return 1;
+  const p = (anim - a) / (b - a);
+  return p <= 0 ? 0 : p >= 1 ? 1 : p;
+}
+function animHalus(p){ return p * p * (3 - 2 * p); }
+function gambarSatuKartu(ctx, k, anim){
   const F_T = '"Fraunces", Georgia, serif', F_B = '"League Spartan", Arial, sans-serif';
   const BIRU = "#2B43DF", HIJAU = "#3E931C";
+  const A = (a, b) => animHalus(animBagian(anim, a, b));
   const bg = ambilImg(k.bg);
+  ctx.save(); ctx.globalAlpha = A(0, 0.2);
   if (bg.complete && bg.naturalWidth) ctx.drawImage(bg, 0, 0, 1080, 1920);
   else { ctx.fillStyle = "#F3E8DA"; ctx.fillRect(0, 0, 1080, 1920); }
+  ctx.restore();
   if (k.logo){
     const lg = gambarSatuKartu._lg;
+    ctx.save(); ctx.globalAlpha = A(0.05, 0.25);
     if (lg && lg.complete && lg.naturalWidth) ctx.drawImage(lg, 437, 296, 205, 205 * lg.naturalHeight / lg.naturalWidth);
+    ctx.restore();
   }
   if (k.merek){
     const jp = ambilImg("judulPembuka");
+    ctx.save(); ctx.globalAlpha = A(0.05, 0.3);
     if (jp.complete && jp.naturalWidth){
       const w = 713, h = w * jp.naturalHeight / jp.naturalWidth;
       ctx.drawImage(jp, (1080 - w) / 2, 380, w, h);
@@ -673,14 +689,20 @@ function gambarSatuKartu(ctx, k){
       ctx.fillText("2026", 540, 478);
       ctx.textAlign = "left";
     }
+    ctx.restore();
   }
   ctx.textAlign = "left";
   if (k.kicker){
+    const aK = A(0.15, 0.4);
+    ctx.save(); ctx.globalAlpha = aK; ctx.translate(0, (1 - aK) * 30);
     ctx.fillStyle = HIJAU; ctx.font = "700 " + (k.kickerPx || 32) + "px " + F_B;
     if (k.kickerKiri){ ctx.textAlign = "left"; ctx.fillText(k.kicker.toUpperCase(), k.kiriX || 97, (k.kickerTop || 20.6) * 19.2 + 32); if (k.kicker2) ctx.fillText(k.kicker2.toUpperCase(), k.kiriX || 97, (k.kickerTop || 20.6) * 19.2 + 94); } else { ctx.textAlign = "center"; ctx.fillText(k.kicker.toUpperCase(), k.kotak ? 421 : 540, (k.kickerTop || 20.6) * 19.2 + 32); ctx.textAlign = "left"; }
+    ctx.restore();
   }
   ctx.fillStyle = BIRU;
   if (k.judul){
+    const aJ = A(0.25, 0.55);
+    ctx.save(); ctx.globalAlpha = aJ; ctx.translate(0, (1 - aJ) * 40);
     let y = (k.judulTop || 23.6) * 19.2 + 86;
     const cx = k.kotak ? 421 : 540;
     ctx.textAlign = k.judulKiri ? "left" : "center";
@@ -702,32 +724,45 @@ function gambarSatuKartu(ctx, k){
       }
     }
     ctx.textAlign = "left";
+    ctx.restore();
   }
   ctx.fillStyle = BIRU;
+  const aI = A(0.4, 0.7);
+  ctx.save(); ctx.globalAlpha = aI; ctx.translate(0, (1 - aI) * 30);
   bungkusSegmen(ctx, k.isi, k.isiKiri ? (k.isiX || k.kiriX || 97) : (k.isiCx || (k.isiKotak ? 389 : (k.kotak ? 421 : 540))), k.isiTop * 19.2 + 40, k.isiKiri ? (k.isiLebar || 530) : (k.isiLebar || (k.isiKotak ? 540 : (k.isiSempit ? 570 : (k.kotak ? 700 : 760)))), 58, 7, !k.isiKiri);
+  ctx.restore();
+  if (typeof anim !== "number"){
   ctx.fillStyle = "rgba(43,67,223,.5)";
   ctx.beginPath();
   ctx.moveTo(56, 930); ctx.lineTo(56, 990); ctx.lineTo(27, 960); ctx.closePath(); ctx.fill();
   ctx.beginPath();
   ctx.moveTo(1024, 930); ctx.lineTo(1024, 990); ctx.lineTo(1053, 960); ctx.closePath(); ctx.fill();
+  }
   if (k.ikon){
     const im = ambilImg(k.ikon);
+    ctx.save(); ctx.globalAlpha = A(0.55, 0.8);
     if (im.complete && im.naturalWidth){
       const w = 1080 * k.ikonW / 100, h = w * im.naturalHeight / im.naturalWidth;
       const ix = k.ikonPos === "kanan" ? 1080 - 32 - w : (1080 - w) / 2;
       ctx.drawImage(im, ix, 1920 - 100 - h, w, h);
     }
+    ctx.restore();
   }
 }
-function gambarKartu(){
+function gambarKartu(anim){
   const cv = $("kanvas"), ctx = cv.getContext("2d");
   const sf = meta.subjekList[rec.sf], lb = meta.labelList[rec.lb];
   const F_T = '"Fraunces", Georgia, serif', F_B = '"League Spartan", Arial, sans-serif';
   const BIRU = "#2B43DF", HIJAU = "#3E931C";
+  const A = (a, b) => animHalus(animBagian(anim, a, b));
   ctx.clearRect(0, 0, 1080, 1920);
   const bg = ambilImg("bgRingkasan");
+  ctx.save(); ctx.globalAlpha = A(0, 0.2);
   if (bg.complete && bg.naturalWidth) ctx.drawImage(bg, 0, 0, 1080, 1920);
   else { ctx.fillStyle = "#F3E8DA"; ctx.fillRect(0, 0, 1080, 1920); }
+  ctx.restore();
+  const aN = A(0.15, 0.4);
+  ctx.save(); ctx.globalAlpha = aN; ctx.translate(0, (1 - aN) * 30);
   if (namaTampil()){
     ctx.fillStyle = BIRU; ctx.textAlign = "center";
     let fp = 27; ctx.font = "700 " + fp + "px " + F_B;
@@ -745,8 +780,10 @@ function gambarKartu(){
     ctx.drawImage(fotoUser, -w / 2 + fotoAdj.x / 100 * 158, -h / 2 + fotoAdj.y / 100 * 212, w, h);
     ctx.restore();
   }
+  ctx.restore();
   ctx.textAlign = "left"; ctx.fillStyle = BIRU;
   const jp = ambilImg("judulPembuka");
+  ctx.save(); ctx.globalAlpha = A(0.05, 0.3);
   if (jp && jp.complete && jp.naturalWidth){
     const jw = 480, jh = jw * jp.naturalHeight / jp.naturalWidth;
     ctx.drawImage(jp, 300, 343, jw, jh);
@@ -754,28 +791,38 @@ function gambarKartu(){
     ctx.font = "italic 600 54px " + F_T;
     ctx.fillText("Jejak Baca 2026", 135, 310);
   }
+  ctx.restore();
+  const aT = A(0.25, 0.5);
+  ctx.save(); ctx.globalAlpha = aT; ctx.translate(0, (1 - aT) * 40);
   ctx.fillStyle = HIJAU; ctx.font = "700 30px " + F_B;
   ctx.fillText("JULUKANMU TAHUN INI", 160, 608);
   ctx.fillStyle = BIRU;
   ctx.font = "italic 700 95px " + F_T;
   let y = bungkusTeks(ctx, lb, 160, 687, 520, 100, 3);
   ctx.textAlign = "left";
+  ctx.restore();
+  const aP = A(0.35, 0.6);
+  ctx.save(); ctx.globalAlpha = aP; ctx.translate(0, (1 - aP) * 30);
   ctx.fillStyle = HIJAU; ctx.font = "700 33px " + F_B;
   ctx.fillText("Posisimu di antara pembaca", 173, 935);
   ctx.fillStyle = BIRU; ctx.font = "800 50px " + F_B;
   ctx.fillText(predikatPosisi().join(" "), 173, 975);
+  ctx.restore();
   const sel = (a, b, x, ry, lebar) => {
     ctx.fillStyle = HIJAU; ctx.font = "700 33px " + F_B;
     ctx.fillText(a, x, ry);
     ctx.fillStyle = BIRU; ctx.font = "800 50px " + F_B;
     bungkusTeks(ctx, b, x, ry + 58, lebar, 56, 2);
   };
+  const aS = A(0.45, 0.75);
+  ctx.save(); ctx.globalAlpha = aS; ctx.translate(0, (1 - aS) * 30);
   sel("Total buku", rec.t + " Buku", 175, 1070, 360);
   sel("Judul berbeda", String(rec.ju), 175, 1230, 360);
   sel("Bulan teraktif", namaBulan(rec.ba), 175, 1390, 360);
   sel("Hari favorit", rec.hf, 175, 1550, 360);
   sel("Subjek favorit", sf, 615, 1230, 360);
   sel("Penulis favorit", rec.pf, 615, 1390, 360);
+  ctx.restore();
   return cv;
 }
 async function unduhKartu(){
@@ -813,6 +860,106 @@ async function bagikanKartu(){
         text:"Julukanmu di Jejak Baca 2026: " + meta.labelList[rec.lb]});
     }
   }catch(e){ /* dibatalkan pengguna */ }
+}
+function unduhBlob(blob, nama){
+  const a = document.createElement("a");
+  a.download = nama;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function ubahKeMp4(blobWebm){
+  const { FFmpeg } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js");
+  const { toBlobURL } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js");
+  const ff = new FFmpeg();
+  const dasar = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+  await ff.load({
+    coreURL: await toBlobURL(dasar + "/ffmpeg-core.js", "text/javascript"),
+    wasmURL: await toBlobURL(dasar + "/ffmpeg-core.wasm", "application/wasm"),
+  });
+  await ff.writeFile("masuk.webm", new Uint8Array(await blobWebm.arrayBuffer()));
+  await ff.exec(["-i", "masuk.webm", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "keluar.mp4"]);
+  const data = await ff.readFile("keluar.mp4");
+  return new Blob([data], { type: "video/mp4" });
+}
+async function unduhVideo(tombol){
+  const teksAsli = tombol.textContent;
+  const DUR_KARTU = 2000, DUR_INTRO = 900;
+  const total = kartuList.length * DUR_KARTU;
+  const aturTeks = t => { if (tombol.isConnected) tombol.textContent = t; };
+  try{
+    tombol.disabled = true; aturTeks("Menyiapkan kartu…");
+    for (const k of kartuList){ await muatChunk(k.bg); if (k.ikon) await muatChunk(k.ikon); }
+    await muatChunk("judulPembuka");
+    await new Promise(res => {
+      const im = new Image();
+      im.onload = res; im.onerror = res; im.src = URI_LOGO;
+      gambarSatuKartu._lg = im;
+    });
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const rv = document.createElement("canvas");
+    rv.width = 1080; rv.height = 1920;
+    const rx = rv.getContext("2d");
+    rx.fillStyle = "#F3E8DA"; rx.fillRect(0, 0, 1080, 1920);
+    if (typeof rv.captureStream !== "function" || typeof MediaRecorder === "undefined"){
+      alert("Perangkat ini tidak bisa merekam video di browser. Unduh kartu PNG satu-satu saja.");
+      return;
+    }
+    const stream = rv.captureStream(30);
+    const calon = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    let mime = "";
+    try { mime = calon.find(t => MediaRecorder.isTypeSupported(t)) || ""; } catch(e){}
+    const opsi = { videoBitsPerSecond: 8000000 };
+    if (mime) opsi.mimeType = mime;
+    const rekam = new MediaRecorder(stream, opsi);
+    const mimeAkhir = rekam.mimeType || mime || "video/webm";
+    const potongan = [];
+    rekam.ondataavailable = ev => { if (ev.data && ev.data.size) potongan.push(ev.data); };
+    const berhenti = new Promise(res => { rekam.onstop = res; });
+    const gambarFrame = (i, t) => {
+      const k = kartuList[i];
+      if (k.final){
+        gambarKartu(t);
+        rx.drawImage($("kanvas"), 0, 0);
+      } else {
+        gambarSatuKartu(rx, k, t);
+      }
+    };
+    rekam.start(250);
+    const awal = performance.now();
+    await new Promise(selesai => {
+      let terakhir = -1;
+      const putar = waktu => {
+        const berlalu = waktu - awal;
+        if (berlalu >= total){ gambarFrame(kartuList.length - 1, 1); rekam.stop(); selesai(); return; }
+        const i = Math.min(kartuList.length - 1, Math.floor(berlalu / DUR_KARTU));
+        const t = Math.min(1, (berlalu - i * DUR_KARTU) / DUR_INTRO);
+        const kunci = i * 1000 + Math.round(t * 100);
+        if (kunci !== terakhir){ gambarFrame(i, t); terakhir = kunci; }
+        aturTeks("Merekam video… " + Math.round(berlalu / total * 100) + "%");
+        requestAnimationFrame(putar);
+      };
+      requestAnimationFrame(putar);
+    });
+    await berhenti;
+    const blob = new Blob(potongan, { type: mimeAkhir });
+    if (mimeAkhir.indexOf("mp4") !== -1){
+      unduhBlob(blob, "jejak-baca-2026.mp4");
+    } else {
+      aturTeks("Mengubah ke MP4… (agak lama)");
+      try {
+        const mp4 = await ubahKeMp4(blob);
+        unduhBlob(mp4, "jejak-baca-2026.mp4");
+      } catch(e){
+        unduhBlob(blob, "jejak-baca-2026.webm");
+        alert("Pengubah MP4 gagal di perangkat ini, jadi yang terunduh format WebM. Kartu PNG tetap bisa diunduh satu-satu.");
+      }
+    }
+  }catch(e){
+    alert("Video gagal dibuat di perangkat ini. Coba lagi, atau unduh kartu PNG satu-satu.");
+  }finally{
+    tombol.disabled = false; if (tombol.isConnected) tombol.textContent = teksAsli;
+  }
 }
 </script>
 </body>
