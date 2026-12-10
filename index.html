@@ -200,7 +200,6 @@
 </section>
 
 <canvas id="kanvas" width="1080" height="1920" style="display:none"></canvas>
-<script src="js/gif.js"></script>
 
 <script>window.ASET_CHUNKS = {"bgPembuka": "aset-k1.js", "judulPembuka": "aset-k1.js", "bgBulan": "aset-k2.js", "ikonKalender": "aset-k2.js", "bgPosisi": "aset-k3.js", "ikonPosisi": "aset-k3.js", "bgPenulis": "aset-k4.js", "ikonPenulis": "aset-k4.js", "bgSubjek": "aset-k5.js", "ikonTumpuk": "aset-k5.js", "bgTotal": "aset-k6.js", "ikonGendong": "aset-k6.js", "bgRingkasan": "aset-k7.js"};</script>
 <script>
@@ -498,7 +497,6 @@ async function renderKartu(){
         <button id="tombol-bagi">${opsiBagiTerbuka ? "Tutup Pilihan" : "Bagikan"}</button>
         <div id="opsi-bagikan" ${opsiBagiTerbuka ? "" : "hidden"}>
           <button id="tombol-unduh" class="kedua">Unduh Kartu untuk Dibagikan</button>
-          <button id="tombol-gif" class="kedua">Unduh GIF Animasi</button>
           <button id="tombol-bagi-native" class="kedua">Bagikan ke Aplikasi Lain</button>
           <button id="tombol-foto" class="kedua">${fotoUser ? "Ganti Foto Kamu" : "Tambah Foto Kamu"}</button>
         </div>
@@ -507,7 +505,6 @@ async function renderKartu(){
       <p class="catatan" style="margin-top:10px">Foto yang kamu tambahkan hanya dipakai di perangkatmu untuk kartu ini, tidak diunggah ke mana pun.</p>
       ${fotoUser ? '<div class="atur-foto"><label for="zoom-foto">Sesuaikan foto: geser langsung fotonya untuk mengatur posisi, pakai penggeser ini untuk memperbesar. Ketuk dua kali foto untuk mengembalikan seperti semula.</label><input type="range" id="zoom-foto" min="1" max="2.5" step="0.01" value="' + fotoAdj.z + '"></div>' : ""}`;
     $("tombol-unduh").addEventListener("click", ev => { ev.stopPropagation(); unduhKartu(); });
-    $("tombol-gif").addEventListener("click", ev => { ev.stopPropagation(); unduhGif(ev.currentTarget); });
     const tf = $("tombol-foto"), inf = $("input-foto");
     tf.addEventListener("click", ev => { ev.stopPropagation(); inf.click(); });
     inf.addEventListener("change", () => {
@@ -534,7 +531,11 @@ async function renderKartu(){
       if (z) z.addEventListener("input", () => { fotoAdj.z = parseFloat(z.value) || 1; tataFoto(); });
     }
   }else{
-    af.innerHTML = "";
+    af.innerHTML = `
+      <div class="aksi">
+        <button id="tombol-unduh-kartu">Unduh kartu ini (PNG)</button>
+      </div>`;
+    $("tombol-unduh-kartu").addEventListener("click", ev => { ev.stopPropagation(); unduhKartu(); });
     const judulHTML = k.judul ? (k.angka ? '<span class="angka">' + k.angka + "</span>" : "") +
       k.judul.map((b,i) => (k.judulHijau === i ? '<span class="hijau">' + b + "</span>" : b)).join("<br>") : "";
     p.innerHTML = `
@@ -777,61 +778,28 @@ function gambarKartu(){
   sel("Penulis favorit", rec.pf, 615, 1390, 360);
   return cv;
 }
-async function unduhKartu(){ await muatChunk("judulPembuka");
-  const cv = gambarKartu();
-  const a = document.createElement("a");
-  a.download = "jejak-baca-2026.png";
-  a.href = cv.toDataURL("image/png");
-  a.click();
-}
-async function unduhGif(tombol){
-  if (typeof GIF === "undefined"){ alert("Pustaka GIF belum termuat, coba lagi sebentar."); return; }
-  const teksAsli = tombol.textContent;
-  tombol.disabled = true; tombol.textContent = "Menyiapkan kartu…";
-  try{
-    for (const k of kartuList){ await muatChunk(k.bg); if (k.ikon) await muatChunk(k.ikon); }
-    await Promise.all(Object.keys(ASET_FILE).map(kk => new Promise(res => {
-      const im = ambilImg(kk);
-      if (im.complete) res(); else { im.onload = res; im.onerror = res; }
-    })));
+async function unduhKartu(){
+  const k = kartuList[kartuIdx];
+  await muatChunk(k.bg); if (k.ikon) await muatChunk(k.ikon);
+  if (k.final || k.merek) await muatChunk("judulPembuka");
+  if (k.logo && !gambarSatuKartu._lg){
     await new Promise(res => {
       const im = new Image();
       im.onload = res; im.onerror = res; im.src = URI_LOGO;
       gambarSatuKartu._lg = im;
     });
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const kanvas = document.createElement("canvas");
-    kanvas.width = 1080; kanvas.height = 1920;
-    const kx = kanvas.getContext("2d");
-    const gif = new GIF({ workers: 2, quality: 12, width: 1080, height: 1920,
-      workerScript: "js/gif.worker.js", repeat: 0, background: "#2B43DF" });
-    for (const k of kartuList){
-      const cv = document.createElement("canvas");
-      cv.width = 1080; cv.height = 1920;
-      const cx = cv.getContext("2d");
-      if (k.final){
-        cx.drawImage(gambarKartu(), 0, 0);
-      } else {
-        gambarSatuKartu(cx, k);
-      }
-      kx.clearRect(0, 0, 1080, 1920);
-      kx.drawImage(cv, 0, 0, 1080, 1920);
-      gif.addFrame(kx, { copy: true, delay: 1500 });
-    }
-    gif.on("progress", p => { tombol.textContent = "Membuat GIF… " + Math.round(p * 100) + "%"; });
-    gif.on("finished", blob => {
-      const a = document.createElement("a");
-      a.download = "jejak-baca-2026.gif";
-      a.href = URL.createObjectURL(blob);
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      tombol.disabled = false; tombol.textContent = teksAsli;
-    });
-    gif.render();
-  }catch(e){
-    tombol.disabled = false; tombol.textContent = teksAsli;
-    alert("GIF gagal dibuat di perangkat ini. Coba lagi, atau unduh kartu gambarnya.");
   }
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const cv = document.createElement("canvas");
+  cv.width = 1080; cv.height = 1920;
+  const cx = cv.getContext("2d");
+  if (k.final){ cx.drawImage(gambarKartu(), 0, 0); }
+  else { gambarSatuKartu(cx, k); }
+  const namaKartu = ["pembuka","total","posisi","bulan","subjek","penulis","ringkasan"][kartuIdx] || ("kartu-" + (kartuIdx + 1));
+  const a = document.createElement("a");
+  a.download = "jejak-baca-2026-" + namaKartu + ".png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
 }
 async function bagikanKartu(){
   const cv = gambarKartu(false);
