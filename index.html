@@ -800,10 +800,10 @@ async function unduhGif(tombol){
       gambarSatuKartu._lg = im;
     });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const kecil = document.createElement("canvas");
-    kecil.width = 540; kecil.height = 960;
-    const kx = kecil.getContext("2d");
-    const gif = new GIF({ workers: 2, quality: 12, width: 540, height: 960,
+    const kanvas = document.createElement("canvas");
+    kanvas.width = 1080; kanvas.height = 1920;
+    const kx = kanvas.getContext("2d");
+    const gif = new GIF({ workers: 2, quality: 12, width: 1080, height: 1920,
       workerScript: "js/gif.worker.js", repeat: 0, background: "#2B43DF" });
     for (const k of kartuList){
       const cv = document.createElement("canvas");
@@ -814,8 +814,8 @@ async function unduhGif(tombol){
       } else {
         gambarSatuKartu(cx, k);
       }
-      kx.clearRect(0, 0, 540, 960);
-      kx.drawImage(cv, 0, 0, 540, 960);
+      kx.clearRect(0, 0, 1080, 1920);
+      kx.drawImage(cv, 0, 0, 1080, 1920);
       gif.addFrame(kx, { copy: true, delay: 1500 });
     }
     gif.on("progress", p => { tombol.textContent = "Membuat GIF… " + Math.round(p * 100) + "%"; });
