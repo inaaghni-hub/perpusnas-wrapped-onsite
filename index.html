@@ -8,6 +8,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&family=League+Spartan:wght@400;600;700;800&display=swap" rel="stylesheet">
 <meta name="description" content="Lihat rangkuman tahun membacamu dari peminjaman koleksi Perpusnas selama 2026: total buku, subjek favorit, julukan pembacamu, dan kartu untuk dibagikan.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jejak Baca 2026 — Perpusnas RI">
+<meta property="og:title" content="Jejak Baca 2026 — Tahun Membacamu">
+<meta property="og:description" content="Lihat rangkuman tahun membacamu dari peminjaman koleksi Perpusnas selama 2026: total buku, subjek favorit, julukan pembacamu, dan kartu untuk dibagikan.">
+<meta property="og:url" content="https://jejakbaca.pujasintara.info/">
+<meta property="og:image" content="https://jejakbaca.pujasintara.info/og-jejak-baca-2026.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
 <style>
   :root{
     --krim:#F3E8DA; --hijau:#2B43DF; --hijau2:#3E931C; --emas:#3E931C; --biru:#2B43DF; --daun:#3E931C;
@@ -396,10 +406,10 @@ function bangunKartu(){
       isiKiri:true, isiTop:50.5,
       isi: rec.ps >= 99.95
         ? [["Kamu membaca lebih banyak dari ",0],["hampir semua anggota",1],
-           [" Perpusnas tahun ini. Dari total ",0],["13.525 anggota",1],
+           [" Perpusnas tahun ini. Dari total ",0],["13.800 anggota",1],
            [" yang meminjam koleksi Perpusnas di 2026.",0]]
         : [["Kamu membaca lebih banyak dari ",0],[Math.floor(rec.ps) + "% anggota",1],
-           [" Perpusnas tahun ini. Dari total ",0],["13.525 anggota",1],
+           [" Perpusnas tahun ini. Dari total ",0],["13.800 anggota",1],
            [" yang meminjam koleksi Perpusnas di 2026.",0]] },
     { bg:"bgBulan", ikon:"ikonKalender", ikonW:60, judulPx:104, kickerPx:52, kicker:"Bulan teraktif",
       kickerTop:29.5, judulTop:32.5, isiTop:40.5,
